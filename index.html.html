@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Guidely SEO Intelligence</title>
+<style>
+:root{--bg:#0a0d14;--card:#121724;--line:#222a3d;--ink:#eef1f8;--mute:#8d97ad;--a:#7c8cff;--b:#2dd4bf;--c:#f5b74e;--up:#34d399;--down:#fb7185}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 400px at 10% -10%,#1b2247 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding:20px 16px 60px}
+.wrap{max-width:1280px;margin:auto}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:22px;letter-spacing:-.02em;margin-right:auto}h1 span{color:var(--a)}
+h2{font-size:14px;margin-bottom:10px}
+button,select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;color-scheme:dark}
+button{cursor:pointer}button.on{background:var(--a);border-color:var(--a);color:#0a0d14;font-weight:600}
+nav,.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+.kpis .card{margin:0}
+.lbl{color:var(--mute);font-size:12px}.val{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mute);font-weight:500;text-align:left;cursor:pointer;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:var(--a);text-decoration:none}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line);white-space:nowrap}
+.High{color:var(--down);border-color:var(--down)}.Review{color:var(--c);border-color:var(--c)}
+.row{display:grid;grid-template-columns:minmax(90px,38%) 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.track{background:#1a2133;border-radius:6px;height:9px;overflow:hidden}.fill{height:100%;background:var(--a)}
+.cols{display:flex;align-items:flex-end;gap:3px;height:170px}.col{flex:1;display:flex;flex-direction:column-reverse;min-width:3px;height:100%}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 5px 0 12px}
+.note{border-left:3px solid var(--c);padding:8px 12px;color:var(--mute);font-size:12px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Guidely <span>SEO Intelligence</span></h1><span class="sub" id="status"></span>
+<button id="refresh">Refresh</button><input type="file" id="file" accept=".xlsx" hidden></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRwHhB3avHDH8n3OwRAZ90QUsMjtEZE05vzJrho2-EW7jC_m-O0Pobk7bzYXvfkuheJYpbwVjl1wlV-/pub?output=xlsx';
+const TARGET=4, TABS=['Overview','Team','Rankings','Revamp Queue','Quality','Traffic & Signups','Indexing','Exams'];
+let D={},tab='Overview',from,to,who='All',cat='All',q='',view='All',sort={},limit=50;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[,%]/g,''));return isNaN(n)?null:n};
+const sum=(a,k)=>a.reduce((s,r)=>s+(num(r[k])||0),0);
+const fmt=(n,d=0)=>n==null||isNaN(n)?'–':n.toLocaleString('en-IN',{maximumFractionDigits:d});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function day(v){if(v instanceof Date)return iso(new Date(v.getTime()+432e5));const s=String(v||'').trim();let m;
+ if(m=s.match(/^(\d{4})-(\d\d)-(\d\d)/))return m[0];
+ if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return iso(new Date(+m[3],m[2]-1,+m[1]));
+ if(m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/))return iso(new Date(m[1]+' '+m[2]+' '+m[3]));return ''}
+const nice=s=>s?s.split('-').reverse().join('/'):'–';
+const link=u=>/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/guidely\.in/,'')||'/')}</a>`:esc(u);
+const chip=p=>`<span class="chip ${esc(p)}">${esc(p||'–')}</span>`;
+function delta(cur,prev,label='vs prev 7 days'){if(!prev)return '';const p=(cur-prev)/prev*100;return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}%</span> ${label}`}
+const kpi=(l,v,s='')=>`<div class="card"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div></div>`;
+const card=(t,h)=>`<div class="card"><h2>${t}</h2>${h}</div>`;
+function bars(items){const max=Math.max(1,...items.map(i=>i[1]));return items.map(([l,v])=>`<div class="row"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join('')||'<div class="sub">No data</div>'}
+function group(a,k,val){const m={};a.forEach(r=>{const x=r[k]||'Unknown';m[x]=(m[x]||0)+(val?num(r[val])||0:1)});return Object.entries(m).sort((x,y)=>y[1]-x[1])}
+let tables={};
+// cols: [header, value fn, render fn?, numeric?]
+function table(id,cols,rows){const s=sort[id];if(s){const f=cols[s.i][1];rows=[...rows].sort((a,b)=>{const x=f(a),y=f(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (x>y?1:x<y?-1:0)*s.d})}
+ const h=`<div class="scroll"><table><tr>${cols.map((c,i)=>`<th class="${c[3]?'n':''}" data-t="${id}" data-i="${i}">${c[0]}${s&&s.i===i?(s.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr>${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td class="${c[3]?'n':''}">${c[2]?c[2](c[1](r),r):esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ return h+`<div class="sub" style="margin-top:8px">${fmt(Math.min(limit,rows.length))} of ${fmt(rows.length)} rows ${rows.length>limit?'<button data-more>Show more</button>':''}</div>`}
+const N=(h,k,d=0)=>[h,r=>num(r[k]),v=>fmt(v,d),1];
+const URLC=(h='Page')=>[h,r=>r['Page URL'],v=>link(v)];
+const opts=(list,cur)=>['All',...list].map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
+const filters=(cats,extra='')=>`<div class="bar"><select id="cat">${opts(cats,cat)}</select>${extra}<input id="q" placeholder="Search page or topic" value="${esc(q)}"></div>`;
+const match=r=>(cat==='All'||r.Category===cat)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase()));
+const cats=a=>[...new Set(a.map(r=>r.Category).filter(Boolean))].sort();
+
+function prepare(wb){
+ const read=name=>{const ws=wb.Sheets[name];if(!ws)return [];
+  for(const k in ws){const c=ws[k];if(k[0]!=='!'&&c.t==='n'&&String(c.z||'').includes('%')){c.t='s';c.v=c.w}}
+  return XLSX.utils.sheet_to_json(ws,{defval:'',raw:true})};
+ ['Exam Details','Daily_SEO_Scorecard','Employee_Activity','Employee_Page_Context','Smart_Revamp_Queue','Blog_Quality','SEO_Performance','SEO_Keywords','GA4_Performance','GA4_Business_Impact','URL_Queue'].forEach(n=>D[n]=read(n));
+ D.work=D.Employee_Activity.map(r=>({...r,d:day(r['Activity Date']),Employee:String(r.Employee).trim()||'Unknown'})).filter(r=>r.d);
+ D.owner={};D.Employee_Page_Context.forEach(r=>D.owner[r['Page URL']]=r['Latest Reported Contributors']);
+ D.perf={};D.SEO_Performance.forEach(r=>D.perf[r['Page URL']]=r);
+ D.last=D.work.map(r=>r.d).sort().pop()||iso(new Date());
+ D.through=day((D.SEO_Performance[0]||{})['Data Through']);
+ if(!from){to=D.last;preset(30)}
+}
+function preset(n){const d=new Date(to+'T12:00');d.setDate(d.getDate()-n+1);from=iso(d)}
+const owner=u=>D.owner[u]||'–';
+// Only pages that have both periods, so newly tracked pages do not look like growth
+function compare(rows,cur,prev){const a=rows.filter(r=>num(r[cur])!=null&&num(r[prev])!=null);return [sum(a,cur),sum(a,prev)]}
+function wpos(rows){const a=rows.filter(r=>num(r['Avg Position 7D'])&&num(r['Impressions 7D']));const w=sum(a,'Impressions 7D');return w?a.reduce((s,r)=>s+num(r['Avg Position 7D'])*num(r['Impressions 7D']),0)/w:null}
+const declining=r=>{const c=num(r['Clicks 7D']),p=num(r['Previous Clicks 7D']);return p>=5&&c!=null&&c<=p*.7};
+const striking=r=>{const p=num(r['Avg Position 7D']);return p>=4&&p<=20};
+
+const V={
+Overview(){const s=D.SEO_Performance,[c,pc]=compare(s,'Clicks 7D','Previous Clicks 7D'),inQ=D.URL_Queue.filter(r=>r['Indexing Status']!=='Indexed').length;
+ const work=D.work.filter(r=>r.d===D.last);
+ return `<div class="kpis">${kpi('Clicks (7 days)',fmt(sum(s,'Clicks 7D')),delta(c,pc))}${kpi('Impressions (7 days)',fmt(sum(s,'Impressions 7D')))}${kpi('Avg position',fmt(wpos(s),1),'weighted by impressions')}${kpi('Declining pages',fmt(s.filter(declining).length),'clicks down 30%+ (min 5)')}${kpi('Position 4–20',fmt(s.filter(striking).length),'best revamp chances')}${kpi('Not indexed',fmt(inQ),'of '+fmt(D.URL_Queue.length)+' URLs')}${kpi('Work on '+nice(D.last),fmt(work.length),work.filter(r=>r['Activity Type']==='New').length+' new, '+work.filter(r=>r['Activity Type']==='Revamp').length+' revamp, '+work.filter(r=>r['Activity Type']==='Exam Update').length+' exam updates')}</div>
+ <div class="grid">${card('Clicks by category (7 days)',bars(group(s,'Category','Clicks 7D')))}${card('Clicks by page type (7 days)',bars(group(s,'Page Type','Clicks 7D')))}</div>
+ ${card('Top declining pages',table('dec',[URLC(),['Last writer',r=>owner(r['Page URL'])],N('Clicks','Clicks 7D'),N('Previous','Previous Clicks 7D'),N('Position','Avg Position 7D',1)],s.filter(declining).sort((a,b)=>(num(b['Previous Clicks 7D'])-num(b['Clicks 7D']))-(num(a['Previous Clicks 7D'])-num(a['Clicks 7D'])))))}`},
+Team(){const w=D.work.filter(r=>r.d>=from&&r.d<=to&&(who==='All'||r.Employee===who));
+ const names=[...new Set(D.work.map(r=>r.Employee))].filter(n=>n!=='Unknown').sort();
+ const rows=names.filter(n=>who==='All'||n===who).map(n=>{const a=w.filter(r=>r.Employee===n),b=a.filter(r=>r['Activity Type']!=='Exam Update'),t=x=>a.filter(r=>r['Activity Type']===x).length;
+  const days=new Set(b.map(r=>r.d)).size,words=b.map(r=>num(r['Word Count'])).filter(Boolean);
+  const pages=D.SEO_Performance.filter(p=>owner(p['Page URL'])===n);
+  return {n,nw:t('New'),rv:t('Revamp'),eu:t('Exam Update'),un:t('Unclassified'),pend:a.filter(r=>r['Reported Status']!=='Published').length,days,per:days?b.length/days:null,words:words.length?words.reduce((x,y)=>x+y,0)/words.length:null,pages:pages.length,clicks:sum(pages,'Clicks 7D'),pos:wpos(pages),dec:pages.filter(declining).length}});
+ const days=[...new Set(w.map(r=>r.d))].sort(),types=[['New','var(--a)'],['Revamp','var(--b)'],['Exam Update','var(--c)']];
+ const max=Math.max(1,...days.map(d=>w.filter(r=>r.d===d&&r['Activity Type']!=='Unclassified').length));
+ const chart=`<div class="cols">${days.map(d=>`<div class="col" title="${nice(d)}: ${types.map(([t])=>t+' '+w.filter(r=>r.d===d&&r['Activity Type']===t).length).join(', ')}">${types.map(([t,c])=>`<div style="height:${w.filter(r=>r.d===d&&r['Activity Type']===t).length/max*100}%;background:${c}"></div>`).join('')}</div>`).join('')}</div><div class="legend">${nice(days[0])} – ${nice(days[days.length-1])}${types.map(([t,c])=>`<span class="dot" style="background:${c}"></span>${t}`).join('')}</div>`;
+ const I=(h,k,d=0)=>[h,r=>r[k],v=>fmt(v,d),1];
+ return `<div class="bar">From <input type="date" id="from" value="${from}"> To <input type="date" id="to" value="${to}">${[7,14,30,90].map(n=>`<button data-days="${n}">${n}D</button>`).join('')}<select id="who">${opts(names,who)}</select></div>
+ ${card('Daily work',chart)}
+ ${card('Writer scorecard (selected dates)',table('team',[['Writer',r=>r.n],I('New','nw'),I('Revamp','rv'),I('Exam updates','eu'),I('Type missing','un'),I('Not published','pend'),I('Active days','days'),I('Blogs / day (target '+TARGET+')','per',1),I('Avg words','words')],rows))}
+ ${card('Ranking of pages each writer last worked on (latest 7 days of GSC)',table('rank',[['Writer',r=>r.n],I('Pages','pages'),I('Clicks','clicks'),I('Avg position','pos',1),I('Declining','dec')],rows)+'<div class="sub">“Last worked on” does not prove the writer caused the ranking.</div>')}
+ ${card('Work log',table('log',[['Date',r=>r.d,nice],['Writer',r=>r.Employee],['Type',r=>r['Activity Type']],['Status',r=>r['Reported Status']],['Topic',r=>r.Topic],['Page',r=>r['Published URL'],link]],[...w].sort((a,b)=>b.d.localeCompare(a.d))))}`},
+Rankings(){const f={All:()=>true,Declining:declining,'Position 4–20':striking,'Low CTR':r=>num(r['Impressions 7D'])>=500&&num(r['CTR 7D'])<1};
+ const rows=D.SEO_Performance.filter(r=>match(r)&&f[view](r)).sort((a,b)=>(num(b['Impressions 7D'])||0)-(num(a['Impressions 7D'])||0));
+ const kw=D.SEO_Keywords.filter(match).sort((a,b)=>num(b.Clicks)-num(a.Clicks));
+ return filters(cats(D.SEO_Performance),Object.keys(f).map(k=>`<button data-view="${k}" class="${k===view?'on':''}">${k}</button>`).join(''))+
+ card('Pages',table('perf',[URLC(),['Last writer',r=>owner(r['Page URL'])],N('Clicks 7D','Clicks 7D'),N('Previous','Previous Clicks 7D'),N('Impressions','Impressions 7D'),['CTR',r=>r['CTR 7D']],N('Position','Avg Position 7D',1),['Change',r=>num(r['Position Improvement']),v=>v==null?'–':`<span class="${v>=0?'up':'down'}">${v>0?'+':''}${fmt(v,1)}</span>`,1]],rows))+
+ card('Search keywords (partial: API row limit reached)',table('kw',[['Query',r=>r['Search Query']],URLC(),N('Clicks','Clicks'),N('Impressions','Impressions'),N('Position','Avg Position',1)],kw))},
+'Revamp Queue'(){const all=D.Smart_Revamp_Queue,pri=[...new Set(all.map(r=>r['Combined Priority']))];if(view!=='All'&&!pri.includes(view))view='All';
+ const rank={High:0,'Fact Review':1,Review:2,Medium:3};
+ const rows=all.filter(r=>match(r)&&(view==='All'||r['Combined Priority']===view)).sort((a,b)=>(rank[a['Combined Priority']]??9)-(rank[b['Combined Priority']]??9)||(num((D.perf[b['Page URL']]||{})['Impressions 7D'])||0)-(num((D.perf[a['Page URL']]||{})['Impressions 7D'])||0));
+ return `<div class="kpis">${group(all,'Combined Priority').map(([k,v])=>kpi(esc(k),fmt(v))).join('')}</div>`+filters(cats(all),['All',...pri].map(k=>`<button data-view="${esc(k)}" class="${k===view?'on':''}">${esc(k)}</button>`).join(''))+
+ card('What to fix next',table('queue',[['Priority',r=>r['Combined Priority'],chip],URLC(),['Last writer',r=>owner(r['Page URL'])],['Impressions',r=>num((D.perf[r['Page URL']]||{})['Impressions 7D']),v=>fmt(v),1],['Position',r=>num((D.perf[r['Page URL']]||{})['Avg Position 7D']),v=>fmt(v,1),1],['Recommended action',r=>r['Recommended Actions'],v=>`<div style="min-width:280px;white-space:pre-line">${esc(String(v).length>220?String(v).slice(0,220)+'…':v)}</div>`]],rows))},
+Quality(){const a=D.Blog_Quality.filter(r=>num(r['Quality Score'])!=null),avg=a.length?sum(a,'Quality Score')/a.length:null;
+ return `<div class="note">Only ${fmt(a.length)} of ${fmt(D.SEO_Performance.length)} pages are audited. Scores are AI-generated and provisional, so check them by hand before judging anyone.</div><div class="kpis">${kpi('Audited pages',fmt(a.length))}${kpi('Average score',fmt(avg,1))}${kpi('Below 70',fmt(a.filter(r=>num(r['Quality Score'])<70).length))}</div>`+
+ card('Audited pages (lowest first)',table('qual',[N('Score','Quality Score',1),URLC(),['Last writer',r=>owner(r['Page URL'])],['Priority',r=>r.Priority,chip],['Issues',r=>r['Identified Issues'],v=>`<div style="min-width:320px;white-space:pre-line">${esc(v)}</div>`]],[...a].sort((x,y)=>num(x['Quality Score'])-num(y['Quality Score']))))},
+'Traffic & Signups'(){const g=D.GA4_Performance,[c,p]=compare(g,'Organic Sessions 7D','Previous Organic Sessions 7D'),e=D.GA4_Business_Impact,ev=group(e,'Event Name','Organic Event Count 7D');
+ return `<div class="note">GA4 coverage is limited, so treat these numbers as partial.</div><div class="kpis">${kpi('Organic sessions (7 days)',fmt(sum(g,'Organic Sessions 7D')),delta(c,p))}${ev.map(([k,v])=>kpi(esc(k),fmt(v),'organic events, 7 days')).join('')}</div>`+
+ card('Top pages by organic sessions',table('ga',[URLC(),N('Sessions 7D','Organic Sessions 7D'),N('Previous','Previous Organic Sessions 7D'),N('Engagement %','Engagement Rate %',1),N('Sessions 28D','Organic Sessions 28D')],[...g].sort((a,b)=>(num(b['Organic Sessions 7D'])||0)-(num(a['Organic Sessions 7D'])||0))))+
+ card('Events by page',table('ev',[URLC(),['Event',r=>r['Event Name']],N('Count','Organic Event Count 7D'),N('Users','Users Triggering Event 7D')],[...e].sort((a,b)=>num(b['Organic Event Count 7D'])-num(a['Organic Event Count 7D']))))},
+Indexing(){const a=D.URL_Queue,bad=a.filter(r=>r['Indexing Status']!=='Indexed');
+ return `<div class="kpis">${kpi('URLs checked',fmt(a.length))}${kpi('Indexed',fmt(a.length-bad.length))}${kpi('Not indexed',fmt(bad.length))}</div>`+card('Why pages are not indexed',bars(group(bad,'Indexing Reason')))+filters(cats(bad))+card('Not indexed pages',table('idx',[URLC(),['Reason',r=>r['Indexing Reason']],['HTTP',r=>r['HTTP Status']]],bad.filter(match)))},
+Exams(){return card('Exam calendar',table('exam',['Exam','Notification Date','Vacancies','Exam Date (Tier I)','TAM'].map(h=>[h,r=>h==='Notification Date'&&r[h] instanceof Date?nice(day(r[h])):r[h]]),D['Exam Details']))}
+};
+function render(){
+ $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
+ $('main').innerHTML=V[tab]();
+}
+function show(buf){prepare(XLSX.read(buf,{type:'array',cellDates:true,cellNF:true}));
+ $('status').textContent='Search data till '+nice(D.through)+' · work log till '+nice(D.last);render()}
+async function load(){$('status').textContent='Loading sheet…';
+ try{const r=await fetch(SHEET+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);show(await r.arrayBuffer())}
+ catch(e){$('status').textContent='Could not load the sheet ('+e.message+')';$('file').hidden=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('button,th');if(!b)return;const d=b.dataset;
+ if(b.id==='refresh')return load();
+ if(d.tab){tab=d.tab;cat='All';view='All';q='';limit=50}
+ else if(d.view){view=d.view;limit=50}
+ else if(d.days){to=D.last;preset(+d.days)}
+ else if(d.t){const s=sort[d.t];sort[d.t]={i:+d.i,d:s&&s.i===+d.i?-s.d:-1}}
+ else if('more' in d)limit+=100;else return;render()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='file'){t.files[0].arrayBuffer().then(show);return}
+ if(t.id==='from')from=t.value;else if(t.id==='to')to=t.value;else if(t.id==='who')who=t.value;else if(t.id==='cat')cat=t.value;else if(t.id==='q')q=t.value;else return;render()});
+load();
+</script>
+</body>
+</html>
