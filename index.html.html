@@ -1,53 +1,87 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Guidely SEO Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0d14;--card:#121724;--line:#222a3d;--ink:#eef1f8;--mute:#8d97ad;--a:#7c8cff;--b:#2dd4bf;--c:#f5b74e;--up:#34d399;--down:#fb7185}
+:root{--bg:#f4f6fb;--card:#ffffff;--line:#e3e8f2;--ink:#111827;--mute:#5d677c;--a:#2a78d6;--b:#1baf7a;--c:#eda100;--d:#4a3aa7;--up:#047857;--down:#c2264b;--soft:#eef1f8;--glow:#dbe6ff;--on:#fff;--shadow:0 1px 2px #1018280d,0 8px 24px -12px #10182826}
+:root[data-theme="dark"]{--bg:#090c13;--card:#121724;--line:#232b40;--ink:#eef1f8;--mute:#929cb3;--a:#3987e5;--b:#199e70;--c:#c98500;--d:#9085e9;--up:#34d399;--down:#fb7185;--soft:#1a2134;--glow:#17213f;--on:#fff;--shadow:0 10px 30px -18px #000}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(900px 400px at 10% -10%,#1b2247 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh;padding:20px 16px 60px}
-.wrap{max-width:1280px;margin:auto}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+body{background:radial-gradient(1100px 420px at 0 -10%,var(--glow),transparent 65%) fixed,var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif;min-height:100vh;padding:0 clamp(12px,2.2vw,36px) 60px}
+.wrap{width:100%}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);margin:0 calc(-1*clamp(12px,2.2vw,36px)) 18px;padding:14px clamp(12px,2.2vw,36px) 0;border-bottom:1px solid var(--line)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:22px;letter-spacing:-.02em;margin-right:auto}h1 span{color:var(--a)}
-h2{font-size:14px;margin-bottom:10px}
-button,select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;color-scheme:dark}
-button{cursor:pointer}button.on{background:var(--a);border-color:var(--a);color:#0a0d14;font-weight:600}
-nav,.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+h2{font-size:15px;letter-spacing:-.01em;margin-bottom:2px}
+.cap{color:var(--mute);font-size:12px;margin-bottom:12px}
+button,select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 13px;font:inherit}
+:root[data-theme="dark"] :is(button,select,input){color-scheme:dark}
+button{cursor:pointer;transition:border-color .15s}button:hover{border-color:var(--a)}
+button.on{background:var(--a);border-color:var(--a);color:var(--on);font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:8px 14px 10px;white-space:nowrap}
+nav button.on{background:none;color:var(--ink);border-bottom-color:var(--a)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;min-width:0;box-shadow:var(--shadow)}
 .kpis .card{margin:0}
-.lbl{color:var(--mute);font-size:12px}.val{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lbl{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.val{font-size:30px;font-weight:700;letter-spacing:-.025em;margin:4px 0}
 .sub{font-size:12px;color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:16px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{color:var(--mute);font-weight:500;text-align:left;cursor:pointer;white-space:nowrap}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:var(--soft)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 a{color:var(--a);text-decoration:none}
 .chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line);white-space:nowrap}
-.High{color:var(--down);border-color:var(--down)}.Review{color:var(--c);border-color:var(--c)}
-.row{display:grid;grid-template-columns:minmax(90px,38%) 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
-.track{background:#1a2133;border-radius:6px;height:9px;overflow:hidden}.fill{height:100%;background:var(--a)}
-.cols{display:flex;align-items:flex-end;gap:3px;height:170px}.col{flex:1;display:flex;flex-direction:column-reverse;min-width:3px;height:100%}
-.legend{font-size:12px;color:var(--mute);margin-top:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 5px 0 12px}
+.High{color:var(--down);border-color:var(--down)}.Review{border-color:var(--c)}
+.row{display:grid;grid-template-columns:minmax(90px,34%) 1fr 80px;gap:8px;align-items:center;font-size:12px;padding:4px 6px;border-radius:8px}
+.row:hover{background:var(--soft)}
+.track{height:10px}.fill{height:100%;background:var(--a);border-radius:0 4px 4px 0;min-width:2px}
+.chart{position:relative;width:100%;height:260px;touch-action:pan-y}.chart svg{display:block;overflow:visible}
+.chart text{fill:var(--mute);font-size:11px}
+.legend{font-size:12px;color:var(--mute);margin-bottom:8px;display:flex;gap:16px;flex-wrap:wrap}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 12px 30px #0004;display:none;max-width:280px}
+#tip b{font-size:14px}
 .note{border-left:3px solid var(--c);padding:8px 12px;color:var(--mute);font-size:12px;margin-bottom:14px}
+body{font-family:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+:root[data-theme="dark"]{--bg:#0a0d1b;--card:#12162b;--line:#252b47;--soft:#1a1f3a;--glow:#171a3a}
+.top{padding-top:14px;padding-bottom:14px}
+header{margin:0;gap:18px}
+.logo{background:#fff;border-radius:12px;padding:8px 16px;line-height:0;box-shadow:0 4px 18px -6px #a0209066}
+.brand{display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:18px;line-height:1.35}
+.brand b{font-size:16px}.brand span{font-size:13px;color:var(--mute)}
+nav{margin:0;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;gap:2px}
+nav button,nav button.on{border:0;border-radius:11px;padding:9px 15px;font-weight:600}
+nav button.on{background:linear-gradient(100deg,#c0189c,#7c3aed);color:#fff;box-shadow:0 6px 18px -8px #c0189c}
+.actions{margin-left:auto;display:flex;gap:12px}
+.tool{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 22px;border-radius:13px;font-weight:700}
+.tool.icon{width:50px;padding:0}
+.tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.status{text-align:right;margin:-8px 0 10px}
+@media(max-width:600px){.brand{display:none}.actions .tool{height:42px}.tool.icon{width:42px}.top{position:static}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Guidely <span>SEO Intelligence</span></h1><span class="sub" id="status"></span>
-<button id="refresh">Refresh</button><input type="file" id="file" accept=".xlsx" hidden></header>
+<div class="top"><header>
+<div class="logo"><img src="data:image/png;base64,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" width="125" height="39" alt="Guidely"></div>
+<div class="brand"><b>SEO Intelligence</b><span>Rankings &amp; team work</span></div>
 <nav id="nav"></nav>
+<div class="actions"><button id="refresh" class="tool"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v5h-5"/></svg>Refresh</button><button id="theme" class="tool icon"></button><input type="file" id="file" accept=".xlsx" hidden></div>
+</header></div>
+<div class="sub status" id="status"></div>
 <main id="main"></main>
+<div id="tip"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRwHhB3avHDH8n3OwRAZ90QUsMjtEZE05vzJrho2-EW7jC_m-O0Pobk7bzYXvfkuheJYpbwVjl1wlV-/pub?output=xlsx';
 const TARGET=4, TABS=['Overview','Team','Rankings','Revamp Queue','Quality','Traffic & Signups','Indexing','Exams'];
-let D={},tab='Overview',from,to,who='All',cat='All',q='',view='All',sort={},limit=50;
+let D={},tab='Overview',from,to,who='All',trendDays=30,cat='All',q='',view='All',sort={},limit=50;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[,%]/g,''));return isNaN(n)?null:n};
@@ -64,9 +98,57 @@ const chip=p=>`<span class="chip ${esc(p)}">${esc(p||'–')}</span>`;
 function delta(cur,prev,label='vs prev 7 days'){if(!prev)return '';const p=(cur-prev)/prev*100;return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${fmt(Math.abs(p),1)}%</span> ${label}`}
 const kpi=(l,v,s='')=>`<div class="card"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${s}</div></div>`;
 const card=(t,h)=>`<div class="card"><h2>${t}</h2>${h}</div>`;
-function bars(items){const max=Math.max(1,...items.map(i=>i[1]));return items.map(([l,v])=>`<div class="row"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join('')||'<div class="sub">No data</div>'}
+function bars(items){const max=Math.max(1,...items.map(i=>i[1])),total=items.reduce((a,i)=>a+i[1],0)||1;return items.map(([l,v])=>`<div class="row" data-tip="${esc(l)}" data-v="${fmt(v)}" data-p="${fmt(v/total*100,1)}"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><span style="text-align:right">${fmt(v)}</span></div>`).join('')||'<div class="sub">No data</div>'}
 function group(a,k,val){const m={};a.forEach(r=>{const x=r[k]||'Unknown';m[x]=(m[x]||0)+(val?num(r[val])||0:1)});return Object.entries(m).sort((x,y)=>y[1]-x[1])}
-let tables={};
+let charts=[];
+const short=v=>v>=1e7?fmt(v/1e7,1)+'Cr':v>=1e5?fmt(v/1e5,1)+'L':v>=1e3?fmt(v/1e3,1)+'K':fmt(v,1);
+// spec: {labels, series:[{name,color,data}], type:'line'|'stack'|'group'}
+function chart(spec){const i=charts.push(spec)-1;
+ const lg=spec.series.length>1?`<div class="legend">${spec.series.map(x=>`<span><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</span>`).join('')}</div>`:'';
+ return lg+`<div class="chart" data-c="${i}"></div>`}
+function draw(el){const {labels,series,type}=charts[el.dataset.c],n=labels.length;
+ if(!n){el.innerHTML='<div class="sub">No data for this selection</div>';return}
+ const W=el.clientWidth,H=el.clientHeight,L=44,R=8,T=8,B=24,w=W-L-R,h=H-T-B;
+ const top=Math.max(1,...(type==='stack'?labels.map((_,i)=>series.reduce((a,s)=>a+(s.data[i]||0),0)):series.flatMap(s=>s.data.map(v=>v||0))));
+ const p=10**Math.floor(Math.log10(top/4)),step=Math.max(1,[1,2,2.5,5,10].map(m=>m*p).find(v=>v*4>=top)),max=step*4;
+ const Y=v=>T+h-v/max*h,band=w/n,X=i=>type==='line'?L+(n>1?i*w/(n-1):w/2):L+band*(i+.5);
+ let o='';for(let k=0;k<=4;k++){const y=Y(step*k);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end">${short(step*k)}</text>`}
+ const every=Math.ceil(n/Math.max(2,Math.floor(w/(type==='line'?75:48))));
+ labels.forEach((l,i)=>{if(i%every===0)o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${type!=='line'?'middle':i===0?'start':i===n-1?'end':'middle'}">${esc(l)}</text>`});
+ o+=`<rect class="hl" y="${T}" height="${h}" width="${type==='line'?1:band}" x="0" visibility="hidden" style="fill:var(--ink);opacity:${type==='line'?.35:.07}"/>`;
+ if(type==='line'){series.forEach((s,k)=>{let d='',pen=false;s.data.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(v);pen=true});
+   if(series.length===1&&d&&s.data.every(v=>v!=null))o+=`<path d="${d}L${X(n-1)} ${Y(0)}L${X(0)} ${Y(0)}Z" style="fill:${s.color};opacity:.12"/>`;
+   o+=`<path d="${d}" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:${s.color}"/>`;
+   if(n<=40)s.data.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${n===1?4:2.5}" style="fill:${s.color}"/>`})})}
+ else{const slot=Math.min(type==='group'?64:36,band*.72),bw=type==='group'?slot/series.length:slot;
+  labels.forEach((_,i)=>{let base=0;series.forEach((s,k)=>{const v=s.data[i]||0;if(!v)return;
+   const x=type==='group'?X(i)-slot/2+k*bw:X(i)-bw/2,y=Y(base+v),hh=Math.max(1,Y(base)-y-(type==='stack'&&base?2:0)),ww=Math.max(1,bw-(type==='group'?2:0)),r=Math.min(4,ww/2,hh);
+   o+=`<path d="M${x} ${y+hh}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+ww-r}Q${x+ww} ${y} ${x+ww} ${y+r}V${y+hh}Z" style="fill:${s.color}"/>`;
+   if(type==='stack')base+=v})})}
+ el.innerHTML=`<svg width="${W}" height="${H}">${o}</svg>`;
+ const hl=el.querySelector('.hl');
+ el.onpointermove=el.onpointerdown=e=>{const x=e.clientX-el.getBoundingClientRect().left;
+  const i=Math.max(0,Math.min(n-1,type==='line'?Math.round((x-L)/(w/Math.max(1,n-1))):Math.floor((x-L)/band)));
+  hl.setAttribute('x',type==='line'?X(i):L+band*i);hl.setAttribute('visibility','visible');
+  tip(e,`<div class="sub">${esc(labels[i])}</div>`+series.map(s=>`<div><span class="dot" style="background:${s.color}"></span><b>${s.data[i]==null?'–':fmt(s.data[i],1)}</b> ${esc(s.name)}</div>`).join('')+(type==='stack'?`<div class="sub">Total ${fmt(series.reduce((a,s)=>a+(s.data[i]||0),0))}</div>`:''))};
+ el.onpointerleave=()=>{hl.setAttribute('visibility','hidden');$('tip').style.display='none'}}
+function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';const x=e.clientX+14;t.style.left=(x+t.offsetWidth>innerWidth?e.clientX-t.offsetWidth-14:x)+'px';t.style.top=Math.min(e.clientY+14,innerHeight-t.offsetHeight-8)+'px'}
+const gcard=(title,cap,body)=>`<div class="card"><h2>${title}</h2><div class="cap">${cap}</div>${body}</div>`;
+const dm=d=>d.slice(8)+'/'+d.slice(5,7);
+function dates(a,b){const out=[],d=new Date(a+'T12:00');for(let i=0;a&&b&&iso(d)<=b&&i<500;i++){out.push(iso(d));d.setDate(d.getDate()+1)}return out}
+const TYPES=[['New','var(--a)'],['Revamp','var(--b)'],['Exam Update','var(--c)']];
+const workChart=(rows,days)=>chart({type:'stack',labels:days.map(dm),series:TYPES.map(([t,c])=>({name:t,color:c,data:days.map(d=>rows.filter(r=>r.d===d&&r['Activity Type']===t).length)}))});
+function compareCats(rows,cur,prev){const a=rows.filter(r=>num(r[cur])!=null&&num(r[prev])!=null),k=group(a,'Category',cur).map(x=>x[0]).slice(0,7);
+ const get=f=>k.map(c=>sum(a.filter(r=>(r.Category||'Unknown')===c),f));
+ return chart({type:'group',labels:k,series:[{name:'Previous 7 days',color:'var(--d)',data:get(prev)},{name:'Latest 7 days',color:'var(--a)',data:get(cur)}]})}
+function positions(){const b=[['Top 3',0,4],['4–10',4,11],['11–20',11,21],['21+',21,1e9]];
+ return chart({type:'group',labels:b.map(x=>x[0]),series:[{name:'Pages',color:'var(--a)',data:b.map(([,lo,hi])=>D.SEO_Performance.filter(r=>{const p=num(r['Avg Position 7D']);return p!=null&&p>=lo&&p<hi}).length)}]})}
+function trends(){const t=D.trend;
+ if(!t.length)return gcard('Daily search trend','Needs date-wise data','<div class="sub">The sheet has only period totals for Search Console. Add the <b>GSC_Daily_Trend</b> tab (run the trend script once) and clicks, impressions, position and organic sessions graphs appear here.</div>');
+ const days=t.slice(-trendDays),L=days.map(r=>dm(r.d));
+ const one=(title,key,color)=>days.some(r=>num(r[key])!=null)?gcard(title,'Daily · '+nice(days[0].d)+' – '+nice(days[days.length-1].d),chart({type:'line',labels:L,series:[{name:title,color,data:days.map(r=>num(r[key]))}]})):'';
+ return `<div class="bar">${[14,30,90].map(n=>`<button data-trend="${n}" class="${trendDays===n?'on':''}">${n} days</button>`).join('')}</div><div class="grid">${one('Clicks','Clicks','var(--a)')}${one('Impressions','Impressions','var(--d)')}${one('Average position (lower is better)','Position','var(--c)')}${one('Organic sessions','Organic Sessions','var(--b)')}</div>`}
+
 // cols: [header, value fn, render fn?, numeric?]
 function table(id,cols,rows){const s=sort[id];if(s){const f=cols[s.i][1];rows=[...rows].sort((a,b)=>{const x=f(a),y=f(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (x>y?1:x<y?-1:0)*s.d})}
  const h=`<div class="scroll"><table><tr>${cols.map((c,i)=>`<th class="${c[3]?'n':''}" data-t="${id}" data-i="${i}">${c[0]}${s&&s.i===i?(s.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr>${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td class="${c[3]?'n':''}">${c[2]?c[2](c[1](r),r):esc(c[1](r))}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -83,6 +165,7 @@ function prepare(wb){
   for(const k in ws){const c=ws[k];if(k[0]!=='!'&&c.t==='n'&&String(c.z||'').includes('%')){c.t='s';c.v=c.w}}
   return XLSX.utils.sheet_to_json(ws,{defval:'',raw:true})};
  ['Exam Details','Daily_SEO_Scorecard','Employee_Activity','Employee_Page_Context','Smart_Revamp_Queue','Blog_Quality','SEO_Performance','SEO_Keywords','GA4_Performance','GA4_Business_Impact','URL_Queue'].forEach(n=>D[n]=read(n));
+ D.trend=read('GSC_Daily_Trend').map(r=>({...r,d:day(r.Date)})).filter(r=>r.d).sort((a,b)=>a.d.localeCompare(b.d));
  D.work=D.Employee_Activity.map(r=>({...r,d:day(r['Activity Date']),Employee:String(r.Employee).trim()||'Unknown'})).filter(r=>r.d);
  D.owner={};D.Employee_Page_Context.forEach(r=>D.owner[r['Page URL']]=r['Latest Reported Contributors']);
  D.perf={};D.SEO_Performance.forEach(r=>D.perf[r['Page URL']]=r);
@@ -100,9 +183,10 @@ const striking=r=>{const p=num(r['Avg Position 7D']);return p>=4&&p<=20};
 
 const V={
 Overview(){const s=D.SEO_Performance,[c,pc]=compare(s,'Clicks 7D','Previous Clicks 7D'),inQ=D.URL_Queue.filter(r=>r['Indexing Status']!=='Indexed').length;
- const work=D.work.filter(r=>r.d===D.last);
+ const work=D.work.filter(r=>r.d===D.last),d30=new Date(D.last+'T12:00');d30.setDate(d30.getDate()-29);const ago30=iso(d30);
  return `<div class="kpis">${kpi('Clicks (7 days)',fmt(sum(s,'Clicks 7D')),delta(c,pc))}${kpi('Impressions (7 days)',fmt(sum(s,'Impressions 7D')))}${kpi('Avg position',fmt(wpos(s),1),'weighted by impressions')}${kpi('Declining pages',fmt(s.filter(declining).length),'clicks down 30%+ (min 5)')}${kpi('Position 4–20',fmt(s.filter(striking).length),'best revamp chances')}${kpi('Not indexed',fmt(inQ),'of '+fmt(D.URL_Queue.length)+' URLs')}${kpi('Work on '+nice(D.last),fmt(work.length),work.filter(r=>r['Activity Type']==='New').length+' new, '+work.filter(r=>r['Activity Type']==='Revamp').length+' revamp, '+work.filter(r=>r['Activity Type']==='Exam Update').length+' exam updates')}</div>
- <div class="grid">${card('Clicks by category (7 days)',bars(group(s,'Category','Clicks 7D')))}${card('Clicks by page type (7 days)',bars(group(s,'Page Type','Clicks 7D')))}</div>
+ ${trends()}
+ <div class="grid">${gcard('Team output, last 30 days','Hover a day to see the split',workChart(D.work.filter(r=>r.d>=ago30),dates(ago30,D.last)))}${gcard('Clicks: this week vs last week','Only pages with data in both weeks',compareCats(s,'Clicks 7D','Previous Clicks 7D'))}${gcard('Where our pages rank','Number of pages by average position',positions())}</div>
  ${card('Top declining pages',table('dec',[URLC(),['Last writer',r=>owner(r['Page URL'])],N('Clicks','Clicks 7D'),N('Previous','Previous Clicks 7D'),N('Position','Avg Position 7D',1)],s.filter(declining).sort((a,b)=>(num(b['Previous Clicks 7D'])-num(b['Clicks 7D']))-(num(a['Previous Clicks 7D'])-num(a['Clicks 7D'])))))}`},
 Team(){const w=D.work.filter(r=>r.d>=from&&r.d<=to&&(who==='All'||r.Employee===who));
  const names=[...new Set(D.work.map(r=>r.Employee))].filter(n=>n!=='Unknown').sort();
@@ -110,31 +194,30 @@ Team(){const w=D.work.filter(r=>r.d>=from&&r.d<=to&&(who==='All'||r.Employee===w
   const days=new Set(b.map(r=>r.d)).size,words=b.map(r=>num(r['Word Count'])).filter(Boolean);
   const pages=D.SEO_Performance.filter(p=>owner(p['Page URL'])===n);
   return {n,nw:t('New'),rv:t('Revamp'),eu:t('Exam Update'),un:t('Unclassified'),pend:a.filter(r=>r['Reported Status']!=='Published').length,days,per:days?b.length/days:null,words:words.length?words.reduce((x,y)=>x+y,0)/words.length:null,pages:pages.length,clicks:sum(pages,'Clicks 7D'),pos:wpos(pages),dec:pages.filter(declining).length}});
- const days=[...new Set(w.map(r=>r.d))].sort(),types=[['New','var(--a)'],['Revamp','var(--b)'],['Exam Update','var(--c)']];
- const max=Math.max(1,...days.map(d=>w.filter(r=>r.d===d&&r['Activity Type']!=='Unclassified').length));
- const chart=`<div class="cols">${days.map(d=>`<div class="col" title="${nice(d)}: ${types.map(([t])=>t+' '+w.filter(r=>r.d===d&&r['Activity Type']===t).length).join(', ')}">${types.map(([t,c])=>`<div style="height:${w.filter(r=>r.d===d&&r['Activity Type']===t).length/max*100}%;background:${c}"></div>`).join('')}</div>`).join('')}</div><div class="legend">${nice(days[0])} – ${nice(days[days.length-1])}${types.map(([t,c])=>`<span class="dot" style="background:${c}"></span>${t}`).join('')}</div>`;
+ const days=dates(from,to);
+ const lines=chart({type:'line',labels:days.map(dm),series:names.map((nm,i)=>({name:nm,color:['var(--a)','var(--b)','var(--c)','var(--d)'][i]||'var(--mute)',data:days.map(d=>w.filter(r=>r.d===d&&r.Employee===nm&&r['Activity Type']!=='Exam Update').length)})).filter(x=>who==='All'||x.name===who)});
  const I=(h,k,d=0)=>[h,r=>r[k],v=>fmt(v,d),1];
  return `<div class="bar">From <input type="date" id="from" value="${from}"> To <input type="date" id="to" value="${to}">${[7,14,30,90].map(n=>`<button data-days="${n}">${n}D</button>`).join('')}<select id="who">${opts(names,who)}</select></div>
- ${card('Daily work',chart)}
+ <div class="grid">${gcard('Daily work by type','All records, including exam updates',workChart(w,days))}${gcard('Blogs per writer per day','New + revamp (exam updates not counted). Target is '+TARGET,lines)}</div>
  ${card('Writer scorecard (selected dates)',table('team',[['Writer',r=>r.n],I('New','nw'),I('Revamp','rv'),I('Exam updates','eu'),I('Type missing','un'),I('Not published','pend'),I('Active days','days'),I('Blogs / day (target '+TARGET+')','per',1),I('Avg words','words')],rows))}
  ${card('Ranking of pages each writer last worked on (latest 7 days of GSC)',table('rank',[['Writer',r=>r.n],I('Pages','pages'),I('Clicks','clicks'),I('Avg position','pos',1),I('Declining','dec')],rows)+'<div class="sub">“Last worked on” does not prove the writer caused the ranking.</div>')}
  ${card('Work log',table('log',[['Date',r=>r.d,nice],['Writer',r=>r.Employee],['Type',r=>r['Activity Type']],['Status',r=>r['Reported Status']],['Topic',r=>r.Topic],['Page',r=>r['Published URL'],link]],[...w].sort((a,b)=>b.d.localeCompare(a.d))))}`},
 Rankings(){const f={All:()=>true,Declining:declining,'Position 4–20':striking,'Low CTR':r=>num(r['Impressions 7D'])>=500&&num(r['CTR 7D'])<1};
  const rows=D.SEO_Performance.filter(r=>match(r)&&f[view](r)).sort((a,b)=>(num(b['Impressions 7D'])||0)-(num(a['Impressions 7D'])||0));
  const kw=D.SEO_Keywords.filter(match).sort((a,b)=>num(b.Clicks)-num(a.Clicks));
- return filters(cats(D.SEO_Performance),Object.keys(f).map(k=>`<button data-view="${k}" class="${k===view?'on':''}">${k}</button>`).join(''))+
+ return `<div class="grid">${gcard('This week vs last week','Clicks by category',compareCats(D.SEO_Performance,'Clicks 7D','Previous Clicks 7D'))}${gcard('Position spread','Pages by average position',positions())}</div>`+filters(cats(D.SEO_Performance),Object.keys(f).map(k=>`<button data-view="${k}" class="${k===view?'on':''}">${k}</button>`).join(''))+
  card('Pages',table('perf',[URLC(),['Last writer',r=>owner(r['Page URL'])],N('Clicks 7D','Clicks 7D'),N('Previous','Previous Clicks 7D'),N('Impressions','Impressions 7D'),['CTR',r=>r['CTR 7D']],N('Position','Avg Position 7D',1),['Change',r=>num(r['Position Improvement']),v=>v==null?'–':`<span class="${v>=0?'up':'down'}">${v>0?'+':''}${fmt(v,1)}</span>`,1]],rows))+
  card('Search keywords (partial: API row limit reached)',table('kw',[['Query',r=>r['Search Query']],URLC(),N('Clicks','Clicks'),N('Impressions','Impressions'),N('Position','Avg Position',1)],kw))},
 'Revamp Queue'(){const all=D.Smart_Revamp_Queue,pri=[...new Set(all.map(r=>r['Combined Priority']))];if(view!=='All'&&!pri.includes(view))view='All';
  const rank={High:0,'Fact Review':1,Review:2,Medium:3};
  const rows=all.filter(r=>match(r)&&(view==='All'||r['Combined Priority']===view)).sort((a,b)=>(rank[a['Combined Priority']]??9)-(rank[b['Combined Priority']]??9)||(num((D.perf[b['Page URL']]||{})['Impressions 7D'])||0)-(num((D.perf[a['Page URL']]||{})['Impressions 7D'])||0));
- return `<div class="kpis">${group(all,'Combined Priority').map(([k,v])=>kpi(esc(k),fmt(v))).join('')}</div>`+filters(cats(all),['All',...pri].map(k=>`<button data-view="${esc(k)}" class="${k===view?'on':''}">${esc(k)}</button>`).join(''))+
+ return `<div class="kpis">${group(all,'Combined Priority').map(([k,v])=>kpi(esc(k),fmt(v))).join('')}</div><div class="grid">${card('Queue by category',bars(group(all,'Category')))}${card('High priority by writer',bars(group(all.filter(r=>r['Combined Priority']==='High').map(r=>({w:owner(r['Page URL'])})),'w')))}</div>`+filters(cats(all),['All',...pri].map(k=>`<button data-view="${esc(k)}" class="${k===view?'on':''}">${esc(k)}</button>`).join(''))+
  card('What to fix next',table('queue',[['Priority',r=>r['Combined Priority'],chip],URLC(),['Last writer',r=>owner(r['Page URL'])],['Impressions',r=>num((D.perf[r['Page URL']]||{})['Impressions 7D']),v=>fmt(v),1],['Position',r=>num((D.perf[r['Page URL']]||{})['Avg Position 7D']),v=>fmt(v,1),1],['Recommended action',r=>r['Recommended Actions'],v=>`<div style="min-width:280px;white-space:pre-line">${esc(String(v).length>220?String(v).slice(0,220)+'…':v)}</div>`]],rows))},
 Quality(){const a=D.Blog_Quality.filter(r=>num(r['Quality Score'])!=null),avg=a.length?sum(a,'Quality Score')/a.length:null;
- return `<div class="note">Only ${fmt(a.length)} of ${fmt(D.SEO_Performance.length)} pages are audited. Scores are AI-generated and provisional, so check them by hand before judging anyone.</div><div class="kpis">${kpi('Audited pages',fmt(a.length))}${kpi('Average score',fmt(avg,1))}${kpi('Below 70',fmt(a.filter(r=>num(r['Quality Score'])<70).length))}</div>`+
+ return `<div class="note">Only ${fmt(a.length)} of ${fmt(D.SEO_Performance.length)} pages are audited. Scores are AI-generated and provisional, so check them by hand before judging anyone.</div><div class="kpis">${kpi('Audited pages',fmt(a.length))}${kpi('Average score',fmt(avg,1))}${kpi('Below 70',fmt(a.filter(r=>num(r['Quality Score'])<70).length))}</div>`+gcard('Score spread','Audited pages only',chart({type:'group',labels:['Below 70','70–79','80–89','90+'],series:[{name:'Pages',color:'var(--a)',data:[[0,70],[70,80],[80,90],[90,101]].map(([l,h])=>a.filter(r=>num(r['Quality Score'])>=l&&num(r['Quality Score'])<h).length)}]}))+
  card('Audited pages (lowest first)',table('qual',[N('Score','Quality Score',1),URLC(),['Last writer',r=>owner(r['Page URL'])],['Priority',r=>r.Priority,chip],['Issues',r=>r['Identified Issues'],v=>`<div style="min-width:320px;white-space:pre-line">${esc(v)}</div>`]],[...a].sort((x,y)=>num(x['Quality Score'])-num(y['Quality Score']))))},
 'Traffic & Signups'(){const g=D.GA4_Performance,[c,p]=compare(g,'Organic Sessions 7D','Previous Organic Sessions 7D'),e=D.GA4_Business_Impact,ev=group(e,'Event Name','Organic Event Count 7D');
- return `<div class="note">GA4 coverage is limited, so treat these numbers as partial.</div><div class="kpis">${kpi('Organic sessions (7 days)',fmt(sum(g,'Organic Sessions 7D')),delta(c,p))}${ev.map(([k,v])=>kpi(esc(k),fmt(v),'organic events, 7 days')).join('')}</div>`+
+ return `<div class="note">GA4 coverage is limited, so treat these numbers as partial.</div><div class="kpis">${kpi('Organic sessions (7 days)',fmt(sum(g,'Organic Sessions 7D')),delta(c,p))}${ev.map(([k,v])=>kpi(esc(k),fmt(v),'organic events, 7 days')).join('')}</div>`+gcard('Organic sessions: this week vs last week','Only pages with data in both weeks',compareCats(g,'Organic Sessions 7D','Previous Organic Sessions 7D'))+
  card('Top pages by organic sessions',table('ga',[URLC(),N('Sessions 7D','Organic Sessions 7D'),N('Previous','Previous Organic Sessions 7D'),N('Engagement %','Engagement Rate %',1),N('Sessions 28D','Organic Sessions 28D')],[...g].sort((a,b)=>(num(b['Organic Sessions 7D'])||0)-(num(a['Organic Sessions 7D'])||0))))+
  card('Events by page',table('ev',[URLC(),['Event',r=>r['Event Name']],N('Count','Organic Event Count 7D'),N('Users','Users Triggering Event 7D')],[...e].sort((a,b)=>num(b['Organic Event Count 7D'])-num(a['Organic Event Count 7D']))))},
 Indexing(){const a=D.URL_Queue,bad=a.filter(r=>r['Indexing Status']!=='Indexed');
@@ -143,8 +226,12 @@ Exams(){return card('Exam calendar',table('exam',['Exam','Notification Date','Va
 };
 function render(){
  $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
- $('main').innerHTML=V[tab]();
+ $('tip').style.display='none';charts=[];$('main').innerHTML=V[tab]();document.querySelectorAll('.chart').forEach(draw);
 }
+function theme(t){document.documentElement.dataset.theme=t;const b=$('theme');b.innerHTML='<svg viewBox="0 0 24 24">'+(t==='dark'?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>')+'</svg>';b.title=b.ariaLabel=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('theme',t)}catch(e){}}
+let saved;try{saved=localStorage.getItem('theme')}catch(e){}theme(saved||'dark');
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('.chart').forEach(draw),120)});
+document.addEventListener('pointermove',e=>{const r=e.target.closest('.row');if(r)tip(e,`<div class="sub">${esc(r.dataset.tip)}</div><b>${esc(r.dataset.v)}</b> (${esc(r.dataset.p)}% of total)`);else if(!e.target.closest('.chart'))$('tip').style.display='none'});
 function show(buf){prepare(XLSX.read(buf,{type:'array',cellDates:true,cellNF:true}));
  $('status').textContent='Search data till '+nice(D.through)+' · work log till '+nice(D.last);render()}
 async function load(){$('status').textContent='Loading sheet…';
@@ -152,10 +239,12 @@ async function load(){$('status').textContent='Loading sheet…';
  catch(e){$('status').textContent='Could not load the sheet ('+e.message+')';$('file').hidden=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('button,th');if(!b)return;const d=b.dataset;
  if(b.id==='refresh')return load();
+ if(b.id==='theme')return theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
  if(d.tab){tab=d.tab;cat='All';view='All';q='';limit=50}
  else if(d.view){view=d.view;limit=50}
  else if(d.days){to=D.last;preset(+d.days)}
  else if(d.t){const s=sort[d.t];sort[d.t]={i:+d.i,d:s&&s.i===+d.i?-s.d:-1}}
+ else if(d.trend)trendDays=+d.trend;
  else if('more' in d)limit+=100;else return;render()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='file'){t.files[0].arrayBuffer().then(show);return}
