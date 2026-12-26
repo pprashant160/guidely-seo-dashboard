@@ -63,6 +63,9 @@ nav button.on{background:linear-gradient(100deg,#c0189c,#7c3aed);color:#fff;box-
 .tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .status{text-align:right;margin:-8px 0 10px}
 @media(max-width:600px){.brand{display:none}.actions .tool{height:42px}.tool.icon{width:42px}.top{position:static}}
+:root{--k1:#2a78d6;--k2:#1baf7a;--k3:#eda100;--k4:#e87ba4;--k5:#008300;--k6:#4a3aa7;--k7:#e34948}
+:root[data-theme="dark"]{--k1:#3987e5;--k2:#199e70;--k3:#c98500;--k4:#d55181;--k5:#008300;--k6:#9085e9;--k7:#e66767}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.grid.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -81,7 +84,7 @@ nav button.on{background:linear-gradient(100deg,#c0189c,#7c3aed);color:#fff;box-
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRwHhB3avHDH8n3OwRAZ90QUsMjtEZE05vzJrho2-EW7jC_m-O0Pobk7bzYXvfkuheJYpbwVjl1wlV-/pub?output=xlsx';
 const TARGET=4, TABS=['Overview','Team','Rankings','Revamp Queue','Quality','Traffic & Signups','Indexing','Exams'];
-let D={},tab='Overview',from,to,who='All',trendDays=30,cat='All',q='',view='All',sort={},limit=50;
+let D={},tab='Overview',from,to,who='All',trendDays=30,trendCat='All',cat='All',q='',view='All',sort={},limit=50;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[,%]/g,''));return isNaN(n)?null:n};
@@ -106,7 +109,7 @@ const short=v=>v>=1e7?fmt(v/1e7,1)+'Cr':v>=1e5?fmt(v/1e5,1)+'L':v>=1e3?fmt(v/1e3
 function chart(spec){const i=charts.push(spec)-1;
  const lg=spec.series.length>1?`<div class="legend">${spec.series.map(x=>`<span><span class="dot" style="background:${x.color}"></span>${esc(x.name)}</span>`).join('')}</div>`:'';
  return lg+`<div class="chart" data-c="${i}"></div>`}
-function draw(el){const {labels,series,type}=charts[el.dataset.c],n=labels.length;
+function draw(el){const {labels,series,type,extra}=charts[el.dataset.c],n=labels.length;
  if(!n){el.innerHTML='<div class="sub">No data for this selection</div>';return}
  const W=el.clientWidth,H=el.clientHeight,L=44,R=8,T=8,B=24,w=W-L-R,h=H-T-B;
  const top=Math.max(1,...(type==='stack'?labels.map((_,i)=>series.reduce((a,s)=>a+(s.data[i]||0),0)):series.flatMap(s=>s.data.map(v=>v||0))));
@@ -130,7 +133,7 @@ function draw(el){const {labels,series,type}=charts[el.dataset.c],n=labels.lengt
  el.onpointermove=el.onpointerdown=e=>{const x=e.clientX-el.getBoundingClientRect().left;
   const i=Math.max(0,Math.min(n-1,type==='line'?Math.round((x-L)/(w/Math.max(1,n-1))):Math.floor((x-L)/band)));
   hl.setAttribute('x',type==='line'?X(i):L+band*i);hl.setAttribute('visibility','visible');
-  tip(e,`<div class="sub">${esc(labels[i])}</div>`+series.map(s=>`<div><span class="dot" style="background:${s.color}"></span><b>${s.data[i]==null?'–':fmt(s.data[i],1)}</b> ${esc(s.name)}</div>`).join('')+(type==='stack'?`<div class="sub">Total ${fmt(series.reduce((a,s)=>a+(s.data[i]||0),0))}</div>`:''))};
+  tip(e,`<div class="sub">${esc(labels[i])}</div>`+series.map(s=>`<div><span class="dot" style="background:${s.color}"></span><b>${s.data[i]==null?'–':fmt(s.data[i],1)}</b> ${esc(s.name)}</div>`).join('')+(extra?extra(i):'')+(type==='stack'?`<div class="sub">Total ${fmt(series.reduce((a,s)=>a+(s.data[i]||0),0))}</div>`:''))};
  el.onpointerleave=()=>{hl.setAttribute('visibility','hidden');$('tip').style.display='none'}}
 function tip(e,html){const t=$('tip');t.innerHTML=html;t.style.display='block';const x=e.clientX+14;t.style.left=(x+t.offsetWidth>innerWidth?e.clientX-t.offsetWidth-14:x)+'px';t.style.top=Math.min(e.clientY+14,innerHeight-t.offsetHeight-8)+'px'}
 const gcard=(title,cap,body)=>`<div class="card"><h2>${title}</h2><div class="cap">${cap}</div>${body}</div>`;
@@ -145,9 +148,18 @@ function positions(){const b=[['Top 3',0,4],['4–10',4,11],['11–20',11,21],['
  return chart({type:'group',labels:b.map(x=>x[0]),series:[{name:'Pages',color:'var(--a)',data:b.map(([,lo,hi])=>D.SEO_Performance.filter(r=>{const p=num(r['Avg Position 7D']);return p!=null&&p>=lo&&p<hi}).length)}]})}
 function trends(){const t=D.trend;
  if(!t.length)return gcard('Daily search trend','Needs date-wise data','<div class="sub">The sheet has only period totals for Search Console. Add the <b>GSC_Daily_Trend</b> tab (run the trend script once) and clicks, impressions, position and organic sessions graphs appear here.</div>');
- const days=t.slice(-trendDays),L=days.map(r=>dm(r.d));
- const one=(title,key,color)=>days.some(r=>num(r[key])!=null)?gcard(title,'Daily · '+nice(days[0].d)+' – '+nice(days[days.length-1].d),chart({type:'line',labels:L,series:[{name:title,color,data:days.map(r=>num(r[key]))}]})):'';
- return `<div class="bar">${[14,30,90].map(n=>`<button data-trend="${n}" class="${trendDays===n?'on':''}">${n} days</button>`).join('')}</div><div class="grid">${one('Clicks','Clicks','var(--a)')}${one('Impressions','Impressions','var(--d)')}${one('Average position (lower is better)','Position','var(--c)')}${one('Organic sessions','Organic Sessions','var(--b)')}</div>`}
+ const tc=[...new Set(t.map(r=>r.Category).filter(c=>c&&c!=='All'))].sort(),scoped=t.some(r=>r.Category);
+ const days=t.filter(r=>!scoped||r.Category===trendCat).slice(-trendDays),L=days.map(r=>dm(r.d));
+ if(!days.length)return '';
+ const scope=scoped?'Selected URLs · '+(trendCat==='All'?'all categories':esc(trendCat)):'Whole website';
+ const CATS=['Railway','SSC','MP','UP','Bihar','UGC','BSSC'],present=[...CATS.filter(c=>tc.includes(c)),...tc.filter(c=>!CATS.includes(c))];
+ const color4=c=>CATS.includes(c)?`var(--k${CATS.indexOf(c)+1})`:'var(--mute)';
+ const byCat={};t.forEach(r=>byCat[r.d+'|'+r.Category]=r);
+ const val=(d,c,key)=>num((byCat[d+'|'+c]||{})[key]);
+ const one=(title,key,color)=>days.some(r=>num(r[key])!=null)?gcard(title,scope+' · '+nice(days[0].d)+' – '+nice(days[days.length-1].d),(()=>{const split=scoped&&trendCat==='All'&&present.length>0;
+ if(split&&key!=='Position')return chart({type:'stack',labels:L,series:present.map(c=>({name:c,color:color4(c),data:days.map(r=>val(r.d,c,key)||0)}))});
+ return chart({type:'line',labels:L,series:[{name:title,color:trendCat==='All'?color:color4(trendCat),data:days.map(r=>num(r[key]))}],extra:split?i=>present.map(c=>`<div><span class="dot" style="background:${color4(c)}"></span>${esc(c)} <b>${fmt(val(days[i].d,c,key),1)}</b></div>`).join(''):null})})()):'';
+ return `<div class="bar">${[14,30,90].map(n=>`<button data-trend="${n}" class="${trendDays===n?'on':''}">${n} days</button>`).join('')}${scoped?`<select id="tcat">${opts(tc,trendCat)}</select>`:''}</div><div class="grid two">${one('Clicks','Clicks','var(--a)')}${one('Impressions','Impressions','var(--d)')}${one('Average position (lower is better)','Position','var(--c)')}${one('Organic sessions','Organic Sessions','var(--b)')}</div>`}
 
 // cols: [header, value fn, render fn?, numeric?]
 function table(id,cols,rows){const s=sort[id];if(s){const f=cols[s.i][1];rows=[...rows].sort((a,b)=>{const x=f(a),y=f(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (x>y?1:x<y?-1:0)*s.d})}
@@ -248,7 +260,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,th');if(!
  else if('more' in d)limit+=100;else return;render()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='file'){t.files[0].arrayBuffer().then(show);return}
- if(t.id==='from')from=t.value;else if(t.id==='to')to=t.value;else if(t.id==='who')who=t.value;else if(t.id==='cat')cat=t.value;else if(t.id==='q')q=t.value;else return;render()});
+ if(t.id==='from')from=t.value;else if(t.id==='to')to=t.value;else if(t.id==='who')who=t.value;else if(t.id==='tcat')trendCat=t.value;else if(t.id==='cat')cat=t.value;else if(t.id==='q')q=t.value;else return;render()});
 load();
 </script>
 </body>
