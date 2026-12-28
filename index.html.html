@@ -157,7 +157,7 @@ const gcard=(title,cap,body)=>`<div class="card"><h2>${title}</h2><div class="ca
 const dm=d=>d.slice(8)+'/'+d.slice(5,7);
 function dates(a,b){const out=[],d=new Date(a+'T12:00');for(let i=0;a&&b&&iso(d)<=b&&i<500;i++){out.push(iso(d));d.setDate(d.getDate()+1)}return out}
 const TYPES=[['New','var(--a)'],['Revamp','var(--b)'],['Exam Update','var(--c)']];
-const workChart=(rows,days)=>chart({type:'stack',labels:days.map(dm),series:TYPES.map(([t,c])=>({name:t,color:c,data:days.map(d=>rows.filter(r=>r.d===d&&r['Activity Type']===t).length)}))});
+const workChart=(rows,days)=>chart({type:'stack',labels:days.map(dm),series:TYPES.map(([t,c])=>({name:t,color:c,data:days.map(d=>rows.filter(r=>r.d===d&&done(r)&&r['Activity Type']===t).length)}))});
 function compareCats(rows,cur,prev,w=G()){const a=rows.filter(r=>num(r[cur])!=null&&num(r[prev])!=null),k=group(a,'Category',cur).map(x=>x[0]).slice(0,7);
  const get=f=>k.map(c=>sum(a.filter(r=>(r.Category||'Unknown')===c),f));
  return chart({type:'group',labels:k,series:[{name:'Previous: '+w.prev,color:'var(--d)',data:get(prev)},{name:'Latest: '+w.now,color:'var(--a)',data:get(cur)}]})}
@@ -189,13 +189,29 @@ const filters=(cats,extra='')=>`<div class="bar"><select id="cat">${opts(cats,ca
 const match=r=>(cat==='All'||r.Category===cat)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase()));
 const cats=a=>[...new Set(a.map(r=>r.Category).filter(Boolean))].sort();
 
+// Team work comes straight from the tracker tabs, so new entries show without waiting for Employee_Activity
+function buildWork(){
+ const t=v=>String(v??'').trim(),low=v=>t(v).toLowerCase();
+ const name=v=>{const x=t(v);return x?x[0].toUpperCase()+x.slice(1).toLowerCase():'Unknown'};
+ const status=v=>/^publish/.test(low(v))?'Published':t(v)||'Unknown';
+ const key=r=>low(r.Employee)+'|'+(low(r.Topic)||low(r['Published URL']));
+ const old=D.Employee_Activity.map(r=>({...r,d:day(r['Activity Date']),Employee:name(r.Employee)})).filter(r=>r.d);
+ const words={};old.forEach(r=>{if(num(r['Word Count']))words[key(r)]=r['Word Count']});
+ const main=D['SEO Performance Master Tracker'].map(r=>({d:day(r.Date),Employee:name(r['Writer Name']),
+   'Activity Type':/revamp/i.test(r['NEW/Revamp'])?'Revamp':/new/i.test(r['NEW/Revamp'])?'New':'Unclassified',
+   'Reported Status':status(r.Status),Topic:t(r.Topic),'Published URL':t(r['FE Link'])})).filter(r=>r.d);
+ const upd=D['Exam Updates'].map(r=>({d:day(r.Date),Employee:name(r['Writer Name']),'Activity Type':'Exam Update',
+   'Reported Status':status(r.Status),Topic:t(r.Topic)||t(r.Doc),'Published URL':t(r.URL)})).filter(r=>r.d);
+ const pick=(live,exam)=>live.length?live:old.filter(r=>(r['Activity Type']==='Exam Update')===exam);
+ return [...pick(main,false),...pick(upd,true)].map(r=>({...r,'Word Count':r['Word Count']??words[key(r)]}))}
+const done=r=>r['Reported Status']==='Published';
 function prepare(wb){
  const read=name=>{const ws=wb.Sheets[name];if(!ws)return [];
   for(const k in ws){const c=ws[k];if(k[0]!=='!'&&c.t==='n'&&String(c.z||'').includes('%')){c.t='s';c.v=c.w}}
   return XLSX.utils.sheet_to_json(ws,{defval:'',raw:true})};
- ['Exam Details','Daily_SEO_Scorecard','Employee_Activity','Employee_Page_Context','Smart_Revamp_Queue','Blog_Quality','SEO_Performance','SEO_Keywords','GA4_Performance','GA4_Business_Impact','URL_Queue'].forEach(n=>D[n]=read(n));
+ ['Exam Details','Daily_SEO_Scorecard','Employee_Activity','SEO Performance Master Tracker','Exam Updates','Employee_Page_Context','Smart_Revamp_Queue','Blog_Quality','SEO_Performance','SEO_Keywords','GA4_Performance','GA4_Business_Impact','URL_Queue'].forEach(n=>D[n]=read(n));
  D.trend=read('GSC_Daily_Trend').map(r=>({...r,d:day(r.Date)})).filter(r=>r.d).sort((a,b)=>a.d.localeCompare(b.d));
- D.work=D.Employee_Activity.map(r=>({...r,d:day(r['Activity Date']),Employee:String(r.Employee).trim()||'Unknown'})).filter(r=>r.d);
+ D.work=buildWork();
  D.owner={};D.Employee_Page_Context.forEach(r=>D.owner[r['Page URL']]=r['Latest Reported Contributors']);
  D.perf={};D.SEO_Performance.forEach(r=>D.perf[r['Page URL']]=r);
  D.last=D.work.map(r=>r.d).sort().pop()||iso(new Date());
@@ -213,22 +229,22 @@ const striking=r=>{const p=num(r['Avg Position 7D']);return p>=4&&p<=20};
 const V={
 Overview(){const s=D.SEO_Performance,[c,pc]=compare(s,'Clicks 7D','Previous Clicks 7D'),inQ=D.URL_Queue.filter(r=>r['Indexing Status']!=='Indexed').length;
  const work=D.work.filter(r=>r.d===D.last),d30=new Date(D.last+'T12:00');d30.setDate(d30.getDate()-29);const ago30=iso(d30);
- return gscPeriod()+`<div class="kpis">${kpi('Clicks · '+G().now,fmt(sum(s,'Clicks 7D')),delta(c,pc,'vs '+G().prev))}${kpi('Impressions · '+G().now,fmt(sum(s,'Impressions 7D')))}${kpi('Avg position',fmt(wpos(s),1),'average of '+G().now)}${kpi('Declining pages',fmt(s.filter(declining).length),'clicks down 30%+ vs '+G().prev)}${kpi('Position 4–20',fmt(s.filter(striking).length),'average of '+G().now)}${kpi('Not indexed',fmt(inQ),'of '+fmt(D.URL_Queue.length)+' URLs')}${kpi('Work on '+nice(D.last),fmt(work.length),work.filter(r=>r['Activity Type']==='New').length+' new, '+work.filter(r=>r['Activity Type']==='Revamp').length+' revamp, '+work.filter(r=>r['Activity Type']==='Exam Update').length+' exam updates')}</div>
+ return gscPeriod()+`<div class="kpis">${kpi('Clicks · '+G().now,fmt(sum(s,'Clicks 7D')),delta(c,pc,'vs '+G().prev))}${kpi('Impressions · '+G().now,fmt(sum(s,'Impressions 7D')))}${kpi('Avg position',fmt(wpos(s),1),'average of '+G().now)}${kpi('Declining pages',fmt(s.filter(declining).length),'clicks down 30%+ vs '+G().prev)}${kpi('Position 4–20',fmt(s.filter(striking).length),'average of '+G().now)}${kpi('Not indexed',fmt(inQ),'of '+fmt(D.URL_Queue.length)+' URLs')}${kpi('Published on '+short_d(D.last),fmt(work.filter(done).length),work.length+' entries: '+work.filter(r=>!done(r)).length+' not published yet')}</div>
  ${trends()}
- <div class="grid">${gcard('Team output, last 30 days',short_d(ago30)+' – '+short_d(D.last)+' · hover a day to see the split',workChart(D.work.filter(r=>r.d>=ago30),dates(ago30,D.last)))}${gcard('Clicks: latest 7 days vs previous 7 days','Only pages with data in both periods',compareCats(s,'Clicks 7D','Previous Clicks 7D'))}${gcard('Where our pages rank','Pages by average position, '+G().now,positions())}</div>
+ <div class="grid">${gcard('Team output, last 30 days','Published only · '+short_d(ago30)+' – '+short_d(D.last),workChart(D.work.filter(r=>r.d>=ago30),dates(ago30,D.last)))}${gcard('Clicks: latest 7 days vs previous 7 days','Only pages with data in both periods',compareCats(s,'Clicks 7D','Previous Clicks 7D'))}${gcard('Where our pages rank','Pages by average position, '+G().now,positions())}</div>
  ${card('Top declining pages',table('dec',[URLC(),['Last writer',r=>owner(r['Page URL'])],N(head('Clicks',G().now),'Clicks 7D'),N(head('Clicks',G().prev),'Previous Clicks 7D'),N(head('Avg position',G().now),'Avg Position 7D',1)],s.filter(declining).sort((a,b)=>(num(b['Previous Clicks 7D'])-num(b['Clicks 7D']))-(num(a['Previous Clicks 7D'])-num(a['Clicks 7D'])))))}`},
 Team(){const w=D.work.filter(r=>r.d>=from&&r.d<=to&&(who==='All'||r.Employee===who));
  const names=[...new Set(D.work.map(r=>r.Employee))].filter(n=>n!=='Unknown').sort();
- const rows=names.filter(n=>who==='All'||n===who).map(n=>{const a=w.filter(r=>r.Employee===n),b=a.filter(r=>r['Activity Type']!=='Exam Update'),t=x=>a.filter(r=>r['Activity Type']===x).length;
-  const days=new Set(b.map(r=>r.d)).size,words=b.map(r=>num(r['Word Count'])).filter(Boolean);
+ const rows=names.filter(n=>who==='All'||n===who).map(n=>{const a=w.filter(r=>r.Employee===n),b=a.filter(r=>r['Activity Type']!=='Exam Update'),t=x=>a.filter(r=>done(r)&&r['Activity Type']===x).length;
+  const days=new Set(b.map(r=>r.d)).size,pub=b.filter(done),words=pub.map(r=>num(r['Word Count'])).filter(Boolean);
   const pages=D.SEO_Performance.filter(p=>owner(p['Page URL'])===n);
-  return {n,nw:t('New'),rv:t('Revamp'),eu:t('Exam Update'),un:t('Unclassified'),pend:a.filter(r=>r['Reported Status']!=='Published').length,days,per:days?b.length/days:null,words:words.length?words.reduce((x,y)=>x+y,0)/words.length:null,pages:pages.length,clicks:sum(pages,'Clicks 7D'),pos:wpos(pages),dec:pages.filter(declining).length}});
+  return {n,nw:t('New'),rv:t('Revamp'),eu:t('Exam Update'),un:t('Unclassified'),pend:a.filter(r=>r['Reported Status']!=='Published').length,days,per:days?pub.length/days:null,words:words.length?words.reduce((x,y)=>x+y,0)/words.length:null,pages:pages.length,clicks:sum(pages,'Clicks 7D'),pos:wpos(pages),dec:pages.filter(declining).length}});
  const days=dates(from,to);
- const lines=chart({type:'line',labels:days.map(dm),series:names.map((nm,i)=>({name:nm,color:['var(--a)','var(--b)','var(--c)','var(--d)'][i]||'var(--mute)',data:days.map(d=>w.filter(r=>r.d===d&&r.Employee===nm&&r['Activity Type']!=='Exam Update').length)})).filter(x=>who==='All'||x.name===who)});
+ const lines=chart({type:'line',labels:days.map(dm),series:names.map((nm,i)=>({name:nm,color:['var(--a)','var(--b)','var(--c)','var(--d)'][i]||'var(--mute)',data:days.map(d=>w.filter(r=>r.d===d&&r.Employee===nm&&done(r)&&r['Activity Type']!=='Exam Update').length)})).filter(x=>who==='All'||x.name===who)});
  const I=(h,k,d=0)=>[h,r=>r[k],v=>fmt(v,d),1];
  return `<div class="bar">From <input type="date" id="from" value="${from}"> To <input type="date" id="to" value="${to}">${[7,14,30,90].map(n=>`<button data-days="${n}">${n}D</button>`).join('')}<select id="who">${opts(names,who)}</select></div>
- <div class="grid">${gcard('Daily work by type','All records, including exam updates',workChart(w,days))}${gcard('Blogs per writer per day','New + revamp (exam updates not counted). Target is '+TARGET,lines)}</div>
- ${card('Writer scorecard (selected dates)',table('team',[['Writer',r=>r.n],I('New','nw'),I('Revamp','rv'),I('Exam updates','eu'),I('Type missing','un'),I('Not published','pend'),I('Active days','days'),I('Blogs / day (target '+TARGET+')','per',1),I('Avg words','words')],rows))}
+ <div class="grid">${gcard('Daily published work','Published only, including exam updates',workChart(w,days))}${gcard('Blogs per writer per day','Published new + revamp. Target is '+TARGET,lines)}</div>
+ ${card('Writer scorecard (selected dates)',table('team',[['Writer',r=>r.n],I('New published','nw'),I('Revamp published','rv'),I('Exam updates published','eu'),I('Type missing','un'),I('Not published','pend'),I('Active days','days'),I('Published / day (target '+TARGET+')','per',1),I('Avg words','words')],rows))}
  ${card('Ranking of pages each writer last worked on · '+G().now,table('rank',[['Writer',r=>r.n],I('Pages','pages'),I(head('Clicks',G().now),'clicks'),I(head('Avg position',G().now),'pos',1),I(head('Declining','vs '+G().prev),'dec')],rows)+'<div class="sub">This table always shows Search Console dates; the From/To filter above does not change it. “Last worked on” does not prove the writer caused the ranking.</div>')}
  ${card('Work log',table('log',[['Date',r=>r.d,nice],['Writer',r=>r.Employee],['Type',r=>r['Activity Type']],['Status',r=>r['Reported Status']],['Topic',r=>r.Topic],['Page',r=>r['Published URL'],link]],[...w].sort((a,b)=>b.d.localeCompare(a.d))))}`},
 Rankings(){const f={All:()=>true,Declining:declining,'Position 4–20':striking,'Low CTR':r=>num(r['Impressions 7D'])>=500&&num(r['CTR 7D'])<1};
